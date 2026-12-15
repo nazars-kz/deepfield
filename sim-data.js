@@ -29,6 +29,10 @@ export const COMMODITIES = {
     calc: (t, g) => { const c = t * g / 100; return { contained: c, cUnit: 't Co', value: c * 30000 }; } },
   sn: { name: 'Tin', sym: 'Sn', color: '#c9c3b0', mineral: 'Cassiterite · SnO₂', grade: [0.2, 1.0], gUnit: '% Sn', ore: [3, 60], depth: [0, 500], types: ['Greisen', 'Placer'], price: '$30,000/t',
     calc: (t, g) => { const c = t * g / 100; return { contained: c, cUnit: 't Sn', value: c * 30000 }; } },
+  oil: { name: 'Crude oil', sym: 'Oil', color: '#c9a35c', mineral: 'Petroleum · light–medium crude', grade: [15, 45], gUnit: '% recoverable', ore: [30, 3000], depth: [800, 4200], types: ['Anticline trap', 'Carbonate reservoir', 'Deepwater turbidite', 'Tight / shale oil', 'Oil sands (bitumen)'], price: '$65/bbl Brent',
+    calc: (t, g) => { const bbl = t * g / 100 * 7.33; return { contained: bbl, cUnit: 'bbl oil', value: bbl * 65 }; } },
+  gas: { name: 'Natural gas', sym: 'Gas', color: '#7fd3ff', mineral: 'Methane-rich gas · CH₄', grade: [55, 85], gUnit: '% recoverable', ore: [20, 2000], depth: [1000, 5200], types: ['Conventional gas field', 'Gas condensate', 'Tight gas sands', 'Shale gas'], price: '$3.5/MMBtu',
+    calc: (t, g) => { const m3 = t * g / 100 * 1100; return { contained: m3, cUnit: 'm³ gas', value: m3 * 0.12 }; } },
 };
 
 // [name, lat, lon, radiusKm, weights]
@@ -98,6 +102,19 @@ export const PROVINCES = [
   ['Broken Hill', -31.95, 141.45, 150, { zn: 0.5 }],
   ['New Caledonia', -21.5, 165.5, 250, { ni: 0.6, co: 0.3 }],
   ['Papua New Guinea arc', -6.0, 145.0, 500, { au: 0.4, cu: 0.4 }],
+  // Petroleum systems (oil / natural gas)
+  ['Permian Basin', 31.9, -102.2, 330, { oil: 0.85, gas: 0.5 }],
+  ['Gulf of Mexico shelf & deepwater', 27.5, -91.0, 450, { oil: 0.7, gas: 0.5 }],
+  ['Alberta oil sands & WCSB', 56.5, -111.5, 420, { oil: 0.7, gas: 0.45 }],
+  ['Western Siberia basin', 61.5, 73.0, 700, { oil: 0.8, gas: 0.7 }],
+  ['Persian Gulf (Ghawar–Khuzestan)', 26.5, 49.5, 700, { oil: 0.9, gas: 0.7 }],
+  ['North Sea', 58.5, 2.0, 380, { oil: 0.65, gas: 0.55 }],
+  ['Niger Delta', 5.0, 6.3, 260, { oil: 0.7, gas: 0.45 }],
+  ['Campos & Santos basins', -23.5, -40.5, 420, { oil: 0.7, gas: 0.3 }],
+  ['Caspian · Tengiz–Karachaganak', 46.0, 53.0, 450, { oil: 0.65, gas: 0.6 }],
+  ['Dnieper–Donets Basin', 49.8, 35.2, 280, { gas: 0.65, oil: 0.5 }],
+  ['Volga–Urals basin', 54.0, 53.0, 450, { oil: 0.6, gas: 0.3 }],
+  ['Orinoco & Maracaibo basins', 9.0, -66.5, 500, { oil: 0.65, gas: 0.3 }],
 ];
 
 export const PRESETS = [
@@ -107,6 +124,8 @@ export const PRESETS = [
   { name: 'Copperbelt', note: 'Cu · Co', lat: -12.4, lon: 27.6 },
   { name: 'Bayan Obo', note: 'REE', lat: 41.78, lon: 109.97 },
   { name: 'Kryvbas', note: 'Iron', lat: 47.9, lon: 33.4 },
+  { name: 'Permian', note: 'Oil · gas', lat: 31.8, lon: -102.4 },
+  { name: 'Dnieper–Donets', note: 'Gas · oil', lat: 49.5, lon: 35.0 },
   { name: 'Iceland', note: 'Rift · volcanoes', lat: 64.0, lon: -19.0 },
   { name: 'Sahara', note: 'Quiet craton', lat: 23.0, lon: 12.0 },
 ];

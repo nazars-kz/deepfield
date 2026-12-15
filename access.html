@@ -18,35 +18,46 @@
 } }
 </script>
 <style>
-.top { position: relative; padding-top: clamp(130px, 16vh, 180px); overflow: hidden; }
+/* page-specific layout only — components live in site.css */
+.top { position: relative; padding-top: clamp(120px, 15vh, 170px); overflow: hidden; }
 .top__bg { position: absolute; inset: 0; pointer-events: none; opacity: .5; }
 .top__bg canvas { width: 100%; height: 100%; }
 .top .wrap { position: relative; }
-.join { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(32px, 6vw, 110px); align-items: start; }
-.join h1 { margin: 24px 0 26px; font-size: clamp(42px, 5.2vw, 80px); }
-.join .lead { margin-bottom: 44px; }
+.join { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(32px, 5vw, 100px); align-items: start; }
+.join .lockup--hero { margin-bottom: clamp(32px, 4vw, 52px); max-width: none; }
+.join .lockup--hero .lockup__t { font-size: clamp(40px, 4.4vw, 68px); max-width: none; }
+.join .stack { display: grid; gap: var(--gut); }
+@media (max-width: 1000px) { .join { grid-template-columns: 1fr; } }
 
-.cohort { padding: 24px; border-radius: 22px; border: 1px solid var(--line2); background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.cohort__h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+/* cohort module */
+.cohort__h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 20px; }
 .cohort__h b { font-size: 34px; font-weight: 200; letter-spacing: -.03em; }
-.cohort__h b small { font-size: 15px; color: var(--mut); }
+.cohort__h b small { font-size: 14px; color: var(--mut); letter-spacing: 0; }
 .slots { display: grid; grid-template-columns: repeat(20, 1fr); gap: 7px; }
-.slots i { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line2); transition: background .5s, border-color .5s, transform .5s var(--ease); }
+.slots i { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line2); transition: background .5s, border-color .5s, transform .5s var(--ease), box-shadow .5s; }
 .slots i.t { background: var(--fg); border-color: var(--fg); opacity: .75; }
 .slots i.you { border-color: var(--acc); box-shadow: 0 0 12px rgba(255,90,31,.6); animation: you 1.6s infinite; }
 .slots i.you.t { background: var(--acc); opacity: 1; animation: none; }
+.cohort.is-linked .slots i.you:not(.t) { transform: scale(1.35); }
 @keyframes you { 50% { transform: scale(1.25); } }
-.cohort__f { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; color: var(--dim); }
-.cohort__f b { color: var(--fg); font-weight: 400; }
-.perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gut); margin-top: 34px; }
-.perks div { border-top: 1px solid var(--line2); padding-top: 14px; }
-.perks .mono { color: var(--dim); display: block; margin-bottom: 8px; }
-.perks b { font-weight: 300; font-size: 15px; }
+@media (max-width: 600px) { .slots { grid-template-columns: repeat(10, 1fr); } }
+.perks .specs { flex-wrap: nowrap; }
+.perks .kv { flex: 1 1 0; min-width: 0; }
+.perks .kv b { font-size: 15px; }
+@media (max-width: 600px) { .perks .specs { display: grid; grid-template-columns: 1fr; } .perks .kv { padding: 0; border: 0; } }
 
-.form-card h2 { font-size: 26px; font-weight: 200; letter-spacing: -.03em; }
-.form-card .sub { color: var(--mut); font-size: 14px; margin: 6px 0 26px; display: flex; justify-content: space-between; gap: 12px; }
-.form-card .micro { color: var(--dim); font-size: 12.5px; text-align: center; margin-top: 12px; }
-.fld .aux { position: absolute; right: 0; top: 0; color: var(--acc); }
+/* waitlist module */
+.wl .mod__pad { padding: clamp(20px, 2.6vw, 34px); }
+.wl .sub { color: var(--mut); font-size: 14px; margin-bottom: 24px; }
+.wl .btn { width: 100%; justify-content: space-between; height: 56px; }
+.wl .btn .btn__ic { width: 44px; height: 44px; }
+.wl .micro { color: var(--dim); font-size: 12.5px; text-align: center; margin-top: 12px; }
+.wl .fld .aux { position: absolute; right: 0; top: 0; color: var(--acc); }
+.wl .fld { transition: box-shadow .35s, background-color .35s; border-radius: 6px; }
+.wl .fld.is-linked { box-shadow: inset 2px 0 0 var(--acc); background-color: rgba(255,90,31,.045); padding-left: 10px; margin-left: -10px; }
+.fprog { height: 1px; background: var(--line2); position: relative; }
+.fprog i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--acc); box-shadow: 0 0 8px var(--acc); transition: width .5s var(--ease); }
+.wl .mod__foot { flex-wrap: wrap; }
 .ok .pos { display: flex; align-items: baseline; gap: 14px; margin: 26px 0; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .ok .pos b { font-size: 72px; font-weight: 200; letter-spacing: -.05em; line-height: .9; }
 .ok h3 { font-size: 30px; font-weight: 200; letter-spacing: -.03em; margin-top: 14px; }
@@ -54,176 +65,213 @@
 .ok ol { list-style: none; display: grid; gap: 12px; margin: 22px 0 28px; }
 .ok li { display: grid; grid-template-columns: 90px 1fr; gap: 10px; font-size: 14px; color: var(--mut); }
 .ok li .mono { color: var(--acc); }
-@media (max-width: 1000px) { .join { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .slots { grid-template-columns: repeat(10, 1fr); } .perks { grid-template-columns: 1fr; } }
 
-/* term sheet */
-.terms { border-top: 1px solid var(--line); }
-.term { display: grid; grid-template-columns: 70px 4fr 5fr 3fr; gap: var(--gut); align-items: baseline; padding: 34px 0; border-bottom: 1px solid var(--line); }
+/* what's included */
+.sp2 .lockup--side { margin-bottom: clamp(36px, 4vw, 64px); }
+.terms { padding: 0; }
+.term { display: grid; grid-template-columns: 70px 4fr 5fr 3fr; gap: var(--gut); align-items: baseline; padding: 30px clamp(14px, 2vw, 28px); border-bottom: 1px solid var(--line); position: relative; }
+.term:last-child { border-bottom: 0; }
 .term .mono { color: var(--dim); }
 .term h3 { font-size: clamp(20px, 1.8vw, 28px); font-weight: 200; letter-spacing: -.03em; }
 .term p { color: var(--mut); font-size: 14.5px; max-width: 40ch; }
-.term b { justify-self: end; font-size: clamp(30px, 3vw, 48px); font-weight: 200; letter-spacing: -.04em; line-height: 1; }
+.term b { justify-self: end; font-size: clamp(30px, 3vw, 48px); font-weight: 200; letter-spacing: -.04em; line-height: 1; transition: color .35s; }
 .term b small { font-size: 13px; color: var(--mut); letter-spacing: 0; margin-left: 6px; }
+.term.is-linked b { color: var(--acc); }
 @media (max-width: 900px) { .term { grid-template-columns: 40px 1fr; } .term p, .term b { grid-column: 2; justify-self: start; } }
 
-/* after you apply — a line you travel */
-.path { position: relative; margin-top: 30px; }
+/* after you apply — a pipeline of three modules driven by scroll */
+.path { position: relative; margin-top: 6px; }
 .path__line { position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: var(--line2); }
 .path__fill { position: absolute; left: 0; top: 7px; height: 1px; width: 0; background: var(--acc); box-shadow: 0 0 10px var(--acc); }
-.path__dot { position: absolute; top: 1px; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 18px var(--acc); transform: translateX(-50%); }
+.path__dot { position: absolute; top: 1px; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 18px var(--acc); transform: translateX(-50%); z-index: 2; }
 .stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gut); position: relative; }
-.station { padding-top: 40px; position: relative; opacity: .35; transition: opacity .6s; }
+.station { padding-top: 40px; position: relative; opacity: .45; transition: opacity .6s; }
 .station.on { opacity: 1; }
-.station::before { content: ''; position: absolute; left: 0; top: 1px; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg); }
+.station::before { content: ''; position: absolute; left: 0; top: 1px; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--line2); background: var(--bg); z-index: 1; transition: border-color .4s; }
 .station.on::before { border-color: var(--acc); }
+.station .mod { height: 100%; }
+.station .mod__pad { padding: 24px; }
 .station .mono.d { color: var(--acc); }
 .station h3 { font-size: clamp(22px, 2vw, 30px); font-weight: 200; letter-spacing: -.03em; margin: 12px 0 10px; }
 .station p { color: var(--mut); font-size: 14.5px; max-width: 34ch; }
-.station .chk2 { display: grid; gap: 8px; margin-top: 20px; }
-.station .chk2 span { display: flex; gap: 10px; align-items: center; color: var(--mut); }
-.station .chk2 span::before { content: '✓'; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 10px; color: var(--acc); }
-@media (max-width: 900px) { .stations { grid-template-columns: 1fr; gap: 10px; } .path__line, .path__fill, .path__dot { display: none; } .station { opacity: 1; } }
+.station .chk2 { display: grid; gap: 4px; margin-top: 20px; }
+.station .chk2 span { display: flex; gap: 10px; align-items: center; color: var(--mut); padding: 5px 6px; margin: 0 -6px; border-radius: 3px; transition: background-color .35s, color .35s; }
+.station .chk2 span::before { content: '✓'; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 10px; color: var(--acc); flex: none; }
+.station .chk2 span.is-linked { color: var(--fg); background-color: rgba(255,90,31,.08); box-shadow: inset 2px 0 0 var(--acc); }
+@media (max-width: 900px) { .stations { grid-template-columns: 1fr; gap: 14px; } .path__line, .path__fill, .path__dot, .station::before { display: none; } .station { opacity: 1; padding-top: 0; } }
 
 /* voice */
 .voice { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(32px, 6vw, 110px); align-items: center; }
-.voice .person__img { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; border: 1px solid var(--line2); position: relative; }
-.voice canvas { width: 100%; height: 100%; }
-.voice blockquote { font-size: clamp(28px, 3vw, 46px); font-weight: 200; line-height: 1.15; letter-spacing: -.03em; }
+.voice .person canvas { aspect-ratio: 4 / 5; }
+.voice blockquote { font-size: clamp(26px, 2.8vw, 44px); font-weight: 200; line-height: 1.15; letter-spacing: -.03em; margin-top: 8px; }
 .voice blockquote em { font-style: normal; color: var(--acc); }
 .voice .who { margin-top: 28px; display: flex; gap: 18px; align-items: center; color: var(--dim); }
 .voice .who b { color: var(--fg); font-weight: 400; display: block; font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 15px; }
-.voice .nums { display: flex; gap: 46px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
-.voice .nums b { font-size: 40px; font-weight: 200; letter-spacing: -.04em; display: block; }
-.voice .nums span { color: var(--mut); font-size: 13px; }
-@media (max-width: 900px) { .voice { grid-template-columns: 1fr; } .voice .person__img { max-width: 260px; } }
+.voice .nums { margin-top: 56px; }
+.voice .nums .kv b { font-size: 40px; font-weight: 200; letter-spacing: -.04em; }
+.voice .nums .kv span.s { color: var(--mut); font-size: 13px; }
+@media (max-width: 900px) { .voice { grid-template-columns: 1fr; } .voice .person { max-width: 280px; } }
+
+/* FAQ */
+.faq .acc { margin: 0; }
+.faq .acc details:first-child { border-top: 0; }
+.faq .acc details:last-child { border-bottom: 0; }
+.faq .acc summary { padding-left: 4px; }
+.faq .mod__pad { padding-block: 6px; }
 </style>
 </head>
 <body>
 <main>
-  <section class="top" id="apply">
+  <!-- ================= 01 APPLY ================= -->
+  <section class="top" id="apply" data-node="01" data-name="Apply">
     <div class="top__bg"><canvas data-viz="rings"></canvas></div>
     <div class="wrap join">
       <div>
-        <span class="kicker mono rv"><i></i>Early access <b>/</b> cohort 3</span>
-        <h1 class="h1 split">Get your site surveyed<br>in the next cohort.</h1>
-        <p class="lead rv" data-d="2">Early‑access partners get a full DF‑7 survey at cost, direct access to our geophysicists and a say in what we build next.</p>
+        <header class="lockup lockup--hero">
+          <span class="lockup__k mono"><i></i><b>01</b>Early access <span class="dim">/ cohort 3</span></span>
+          <h1 class="lockup__t h1 split">Get your site surveyed<br>in the next cohort.</h1>
+          <p class="lockup__p lead">Early‑access partners get a full DF‑7 survey at cost, direct access to our geophysicists and a say in what we build next.</p>
+        </header>
 
-        <div class="cohort rv" data-d="3">
-          <div class="cohort__h"><span class="mono dim">Cohort 3 · Q2 2027</span><b><span id="taken" data-ph>27</span><small> / 40 slots taken</small></b></div>
-          <div class="slots" id="slots" aria-hidden="true"></div>
-          <div class="cohort__f mono"><span>Next review <b data-ph>8 Dec</b></span><span>Reviewed every <b>2 weeks</b></span></div>
-        </div>
-        <div class="perks rv" data-d="4">
-          <div><span class="mono">Price</span><b>Survey at cost</b></div>
-          <div><span class="mono">Crew</span><b>Founding field team</b></div>
-          <div><span class="mono">Reply</span><b>Within 2 business days</b></div>
-        </div>
-      </div>
-
-      <div class="form-card rv" data-d="2" id="formCard">
-        <form class="form" id="form" novalidate>
-          <div class="full"><h2>Join the waitlist</h2><div class="sub"><span>Six fields. About three minutes.</span><span class="mono" id="prog">0 / 6</span></div></div>
-          <div class="fld"><label class="mono" for="n">Full name</label><input class="inp" id="n" autocomplete="name" required><span class="msg">Please add your name.</span></div>
-          <div class="fld"><label class="mono" for="e">Work email</label><input class="inp" id="e" type="email" autocomplete="email" required><span class="msg">Please use a valid work email.</span></div>
-          <div class="fld"><label class="mono" for="c">Company</label><input class="inp" id="c" autocomplete="organization" required><span class="msg">Which company is this for?</span></div>
-          <div class="fld"><label class="mono" for="r">Your role</label><select class="inp" id="r"><option>Exploration geologist</option><option>Project or asset manager</option><option>Engineer</option><option>Executive</option><option>Investor</option><option>Other</option></select></div>
-          <div class="fld full"><span class="lbl mono">Sector</span><div class="seg" role="radiogroup" aria-label="Sector">
-            <input type="radio" name="sec" id="s1" checked><label for="s1">Mining</label>
-            <input type="radio" name="sec" id="s2"><label for="s2">Geothermal</label>
-            <input type="radio" name="sec" id="s3"><label for="s3">Carbon storage</label>
-            <input type="radio" name="sec" id="s4"><label for="s4">Infrastructure</label>
-            <input type="radio" name="sec" id="s5"><label for="s5">Other</label></div></div>
-          <div class="fld full"><label class="mono" for="l">Site location <small>optional · country or coordinates</small></label><a class="aux mono link" href="simulator.html">Pick on globe ↗</a><input class="inp" id="l" placeholder="e.g. Antofagasta, Chile  or  −23.65, −70.40"></div>
-          <div class="fld full"><span class="lbl mono">When do you need results?</span><div class="seg" role="radiogroup" aria-label="Timeline">
-            <input type="radio" name="when" id="w1"><label for="w1">Within 6 months</label>
-            <input type="radio" name="when" id="w2" checked><label for="w2">6–12 months</label>
-            <input type="radio" name="when" id="w3"><label for="w3">Just exploring</label></div></div>
-          <label class="chk full"><input type="checkbox"><span>Send me field‑trial results, about once a month.</span></label>
-          <div class="full">
-            <button class="btn" type="submit"><span>Join the waitlist</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></button>
-            <p class="micro">No commitment. You'll hear back by email within 2 business days.</p>
+        <div class="stack">
+          <div class="mod cohort" id="cohortMod" data-id="M‑01" data-title="Cohort 3 · Q2 2027" data-read="27/40" data-status="live" data-status-text="Open" data-link="slot cohort" data-link-label="Cohort 3">
+            <div class="mod__pad">
+              <div class="cohort__h"><span class="mono dim">Slots reviewed in order of fit</span><b><span id="left" data-ph>13</span><small> slots left</small></b></div>
+              <div class="slots" id="slots" aria-hidden="true"></div>
+            </div>
+            <div class="mod__foot mono"><span>Next review <b data-ph>8 Dec</b></span><span>Reviewed every <b>2 weeks</b></span><span id="taken" hidden>27</span></div>
           </div>
-        </form>
-        <div class="ok" role="status" aria-live="polite">
-          <span class="kicker mono"><i></i>Application received</span>
-          <h3>You're on the list.</h3>
-          <div class="pos"><b>#<span id="posN">28</span></b><span class="mono dim">your place in<br>cohort 3</span></div>
-          <p>We've sent a confirmation to <b id="okMail" style="color:var(--fg);font-weight:400">your email</b>. Here's what happens next:</p>
-          <ol>
-            <li><span class="mono">≤ 2 days</span>A quick check of depth, terrain and water</li>
-            <li><span class="mono">≤ 2 weeks</span>A 30‑minute technical call</li>
-            <li><span class="mono">≤ 4 weeks</span>A slot, a plan and a fixed price</li>
-          </ol>
-          <a class="link mono" href="simulator.html">Meanwhile, run a simulated survey ↗</a>
+
+          <div class="mod mod--bare perks" data-id="M‑02" data-title="Terms at a glance" data-read="3 terms" data-status="ok" data-status-text="Fixed">
+            <div class="mod__pad"><div class="specs">
+              <div class="kv" data-link="cost" data-spot tabindex="0"><span class="mono">Price</span><b>Survey at cost</b></div>
+              <div class="kv" data-link="crew" data-spot tabindex="0"><span class="mono">Crew</span><b>Founding field team</b></div>
+              <div class="kv" data-link="reply" data-spot tabindex="0"><span class="mono">Reply</span><b>Within 2 business days</b></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mod mod--glass wl" id="formCard" data-id="M‑03" data-title="Join the waitlist" data-read="3/6 fields" data-status="idle" data-status-text="Ready">
+        <div class="mod__pad">
+          <form class="form" id="form" novalidate>
+            <div class="full"><p class="sub">Six fields. About three minutes.</p></div>
+            <div class="fld"><label class="mono" for="n">Full name</label><input class="inp" id="n" autocomplete="name" required><span class="msg">Please add your name.</span></div>
+            <div class="fld" data-link="reply"><label class="mono" for="e">Work email</label><input class="inp" id="e" type="email" autocomplete="email" required><span class="msg">Please use a valid work email.</span></div>
+            <div class="fld" data-link="company"><label class="mono" for="c">Company</label><input class="inp" id="c" autocomplete="organization" required><span class="msg">Which company is this for?</span></div>
+            <div class="fld" data-link="role"><label class="mono" for="r">Your role</label><select class="inp" id="r"><option>Exploration geologist</option><option>Project or asset manager</option><option>Engineer</option><option>Executive</option><option>Investor</option><option>Other</option></select></div>
+            <div class="fld full" data-link="sector"><span class="lbl mono">Sector</span><div class="seg" role="radiogroup" aria-label="Sector">
+              <input type="radio" name="sec" id="s1" checked><label for="s1">Mining</label>
+              <input type="radio" name="sec" id="s2"><label for="s2">Geothermal</label>
+              <input type="radio" name="sec" id="s3"><label for="s3">Carbon storage</label>
+              <input type="radio" name="sec" id="s4"><label for="s4">Infrastructure</label>
+              <input type="radio" name="sec" id="s5"><label for="s5">Other</label></div></div>
+            <div class="fld full" data-link="site"><label class="mono" for="l">Site location <small>optional · country or coordinates</small></label><a class="aux mono link" href="simulator.html">Pick on globe ↗</a><input class="inp" id="l" placeholder="e.g. Antofagasta, Chile  or  −23.65, −70.40"></div>
+            <div class="fld full" data-link="when"><span class="lbl mono">When do you need results?</span><div class="seg" role="radiogroup" aria-label="Timeline">
+              <input type="radio" name="when" id="w1"><label for="w1">Within 6 months</label>
+              <input type="radio" name="when" id="w2" checked><label for="w2">6–12 months</label>
+              <input type="radio" name="when" id="w3"><label for="w3">Just exploring</label></div></div>
+            <label class="chk full"><input type="checkbox"><span>Send me field‑trial results, about once a month.</span></label>
+            <div class="full">
+              <button class="btn" type="submit"><span>Join the waitlist</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></i></button>
+              <p class="micro">No commitment. You'll hear back by email within 2 business days.</p>
+            </div>
+          </form>
+          <div class="ok" role="status" aria-live="polite">
+            <span class="kicker mono"><i></i>Application received</span>
+            <h3>You're on the list.</h3>
+            <div class="pos"><b>#<span id="posN">28</span></b><span class="mono dim">your place in<br>cohort 3</span></div>
+            <p>We've sent a confirmation to <b id="okMail" style="color:var(--fg);font-weight:400">your email</b>. Here's what happens next:</p>
+            <ol>
+              <li><span class="mono">≤ 2 days</span>A quick check of depth, terrain and water</li>
+              <li><span class="mono">≤ 2 weeks</span>A 30‑minute technical call</li>
+              <li><span class="mono">≤ 4 weeks</span>A slot, a plan and a fixed price</li>
+            </ol>
+            <a class="link mono" href="simulator.html">Meanwhile, run a simulated survey ↗</a>
+          </div>
+        </div>
+        <div class="mod__foot mono"><span style="flex:1 1 100%" class="fprog"><i id="fbar"></i></span><span>Nothing is sent in this prototype</span><span>Reply <b>≤ 2 days</b></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 WHAT'S INCLUDED ================= -->
+  <section class="sp2" id="included" data-node="02" data-name="What's included">
+    <div class="wrap">
+      <header class="lockup lockup--side">
+        <span class="lockup__k mono"><i></i><b>02</b>What's included</span>
+        <h2 class="lockup__t h2 split">A full survey,<br>without the full price.</h2>
+        <p class="lockup__p body">Early access is a working partnership, not a beta. You get a production survey and we get your feedback.</p>
+      </header>
+      <div class="mod" data-id="M‑04" data-title="Partner terms" data-read="4 terms" data-status="ok" data-status-text="Fixed before mobilising">
+        <div class="mod__pad terms">
+          <div class="term" data-spot data-link="cost" tabindex="0"><span class="mono">01</span><h3>Survey at cost</h3><p>You pay for crew and logistics only. The quote is fixed before we mobilise.</p><b data-ph>≈40%<small>of list</small></b></div>
+          <div class="term" data-spot data-link="crew" tabindex="0"><span class="mono">02</span><h3>Founding‑team crew</h3><p>Fieldwork and interpretation by the people who built the array.</p><b>4<small>people on site</small></b></div>
+          <div class="term" data-spot data-link="slot" tabindex="0"><span class="mono">03</span><h3>Priority slot</h3><p>Your dates are fixed before general availability opens.</p><b data-ph>Q2<small>2027</small></b></div>
+          <div class="term" data-spot><span class="mono">04</span><h3>Roadmap input</h3><p>A call every quarter where partners vote on the next features.</p><b>4×<small>per year</small></b></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- WHAT'S INCLUDED -->
-  <section class="sp2" id="included">
+  <!-- ================= 03 AFTER YOU APPLY ================= -->
+  <section class="sp2" id="after" data-node="03" data-name="After you apply">
     <div class="wrap">
-      <div class="shead">
-        <span class="shead__idx mono">What's included</span>
-        <h2 class="shead__t h2 split">A full survey,<br>without the full price.</h2>
-        <p class="shead__p body rv">Early access is a working partnership, not a beta. You get a production survey and we get your feedback.</p>
-      </div>
-      <div class="terms">
-        <div class="term rv"><span class="mono">01</span><h3>Survey at cost</h3><p>You pay for crew and logistics only. The quote is fixed before we mobilise.</p><b data-ph>≈40%<small>of list</small></b></div>
-        <div class="term rv"><span class="mono">02</span><h3>Founding‑team crew</h3><p>Fieldwork and interpretation by the people who built the array.</p><b>4<small>people on site</small></b></div>
-        <div class="term rv"><span class="mono">03</span><h3>Priority slot</h3><p>Your dates are fixed before general availability opens.</p><b data-ph>Q2<small>2027</small></b></div>
-        <div class="term rv"><span class="mono">04</span><h3>Roadmap input</h3><p>A call every quarter where partners vote on the next features.</p><b>4×<small>per year</small></b></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- AFTER YOU APPLY -->
-  <section class="sp2" id="after">
-    <div class="wrap">
-      <div class="shead">
-        <span class="shead__idx mono">After you apply</span>
-        <h2 class="shead__t h2 split">Four weeks<br>from form to slot.</h2>
-        <p class="shead__p body rv">We pick sites where DF‑7 can give a clear answer. If yours isn't a fit yet, we'll tell you why.</p>
-      </div>
+      <header class="lockup lockup--side">
+        <span class="lockup__k mono"><i></i><b>03</b>After you apply</span>
+        <h2 class="lockup__t h2 split">Four weeks<br>from form to slot.</h2>
+        <p class="lockup__p body">We pick sites where DF‑7 can give a clear answer. If yours isn't a fit yet, we'll tell you why.</p>
+      </header>
       <div class="path" id="path">
         <i class="path__line"></i><i class="path__fill" id="pfill"></i><i class="path__dot" id="pdot"></i>
         <div class="stations">
-          <div class="station"><span class="mono d">Within 2 days</span><h3>Quick check</h3><p>We test your site against the array's limits.</p><div class="chk2 mono"><span>Depth ≤ 5 km</span><span>Water ≤ 2 km · land ≤ 3 km</span><span>Access by road</span></div></div>
-          <div class="station"><span class="mono d">Within 2 weeks</span><h3>Technical call</h3><p>30 minutes with a geophysicist to agree on the target and the depth.</p><div class="chk2 mono"><span>Target defined</span><span>Existing data reviewed</span></div></div>
-          <div class="station"><span class="mono d">Within 4 weeks</span><h3>Slot and plan</h3><p>Fixed dates, a fixed price and a survey plan you can take to your board.</p><div class="chk2 mono"><span>Dates locked</span><span>Price fixed</span></div></div>
+          <div class="station"><div class="mod" data-id="M‑05" data-title="Quick check" data-read="≤ 2 days" data-status="idle" data-status-text="Queued"><div class="mod__pad"><span class="mono d">Within 2 days</span><h3>Quick check</h3><p>We test your site against the array's limits.</p><div class="chk2 mono"><span data-link="site" tabindex="0">Depth ≤ 5 km</span><span data-link="site" tabindex="0">Water ≤ 2 km · land ≤ 3 km</span><span data-link="site" tabindex="0">Access by road</span></div></div></div></div>
+          <div class="station"><div class="mod" data-id="M‑06" data-title="Technical call" data-read="≤ 2 weeks" data-status="idle" data-status-text="Queued"><div class="mod__pad"><span class="mono d">Within 2 weeks</span><h3>Technical call</h3><p>30 minutes with a geophysicist to agree on the target and the depth.</p><div class="chk2 mono"><span data-link="sector role" tabindex="0">Target defined</span><span data-link="company" tabindex="0">Existing data reviewed</span></div></div></div></div>
+          <div class="station"><div class="mod" data-id="M‑07" data-title="Slot and plan" data-read="≤ 4 weeks" data-status="idle" data-status-text="Queued"><div class="mod__pad"><span class="mono d">Within 4 weeks</span><h3>Slot and plan</h3><p>Fixed dates, a fixed price and a survey plan you can take to your board.</p><div class="chk2 mono"><span data-link="when slot" tabindex="0">Dates locked</span><span data-link="cost" tabindex="0">Price fixed</span></div></div></div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- PARTNER VOICE -->
-  <section class="sp2">
+  <!-- ================= 04 PARTNER VOICE ================= -->
+  <section class="sp2" data-node="04" data-name="From cohort 1">
     <div class="wrap voice">
-      <div class="person__img rv"><canvas data-viz="portrait" data-o='{"seed":33,"code":"Cohort 1 partner"}'></canvas></div>
+      <div class="person mod" data-id="M‑08" data-title="Cohort 1 · partner" data-read="Anonymised" data-status="ok" data-status-text="Verified" data-link="cohort" data-link-label="Cohort 3">
+        <canvas data-viz="portrait" data-xhair="off" data-o='{"seed":33,"code":"Cohort 1 partner"}'></canvas>
+      </div>
       <div>
-        <span class="kicker mono rv"><i></i>From cohort 1</span>
-        <blockquote class="rv" style="margin-top:24px">“We had budgeted twelve holes. The model told us to drill three. <em>Two of them hit.</em>”</blockquote>
-        <div class="who mono rv"><span><b data-ph>Full name</b>Exploration manager · [mining company]</span></div>
-        <div class="nums rv"><div><b data-ph>3</b><span>holes drilled, not 12</span></div><div><b data-ph>2</b><span>intercepts</span></div><div><b data-ph>5 mo</b><span>saved on the programme</span></div></div>
+        <header class="lockup">
+          <span class="lockup__k mono"><i></i><b>04</b>From cohort 1</span>
+          <blockquote class="lockup__t">“We had budgeted twelve holes. The model told us to drill three. <em>Two of them hit.</em>”</blockquote>
+          <div class="who mono lockup__p" style="max-width:none;margin-top:28px"><span><b data-ph>Full name</b>Exploration manager · [mining company]</span></div>
+        </header>
+        <div class="mod mod--bare nums" data-id="M‑09" data-title="Programme outcome" data-read="Cohort 1" data-status="ok" data-status-text="Closed out">
+          <div class="mod__pad"><div class="specs">
+            <div class="kv" data-spot><b data-ph>3</b><span class="s">holes drilled, not 12</span></div>
+            <div class="kv" data-spot><b data-ph>2</b><span class="s">intercepts</span></div>
+            <div class="kv" data-spot><b data-ph>5 mo</b><span class="s">saved on the programme</span></div>
+          </div></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="sp2" id="faq">
+  <!-- ================= 05 FAQ ================= -->
+  <section class="sp2" id="faq" data-node="05" data-name="Questions">
     <div class="wrap faq">
-      <div class="faq__l">
-        <span class="kicker mono rv"><i></i>Before you apply</span>
-        <h2 class="h2 split">Waitlist<br>questions.</h2>
-        <a class="btn btn--glass rv" href="#apply" style="margin-top:12px"><span>Back to the form</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M12 12 4 4M10 4H4v6"/></svg></i></a>
-      </div>
-      <div class="acc rv">
-        <details open><summary><span class="mono">01</span>Does joining the waitlist commit me to anything?<i class="pm"></i></summary><p class="a">No. You only sign a contract after the technical call, once you've seen the survey plan and the fixed price.</p></details>
-        <details><summary><span class="mono">02</span>How much does an early‑access survey cost?<i class="pm"></i></summary><p class="a">Crew and logistics at cost, typically <span data-ph>$150–400k</span> depending on area, depth and terrain. The quote is fixed before mobilisation.</p></details>
-        <details><summary><span class="mono">03</span>Which countries can you survey in?<i class="pm"></i></summary><p class="a">Any country where we can get land access and ship equipment. Offshore we can work in up to 2 km of water, and on land up to 3 km of altitude.</p></details>
-        <details><summary><span class="mono">04</span>What if my site isn't selected?<i class="pm"></i></summary><p class="a">We tell you why and keep you first in line for general availability. Often it's only a timing issue.</p></details>
-        <details><summary><span class="mono">05</span>Who owns the results?<i class="pm"></i></summary><p class="a">You do. We publish anonymised validation figures only with your written consent.</p></details>
+      <header class="lockup faq__l">
+        <span class="lockup__k mono"><i></i><b>05</b>Before you apply</span>
+        <h2 class="lockup__t h2 split">Waitlist<br>questions.</h2>
+        <div class="lockup__a"><a class="btn btn--glass" href="#apply" id="back"><span>Back to the form</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M12 12 4 4M10 4H4v6"/></svg></i></a></div>
+      </header>
+      <div class="mod mod--glass" data-id="M‑10" data-title="Waitlist questions" data-read="5 answers">
+        <div class="mod__pad acc">
+          <details open data-link="commit"><summary><span class="mono">01</span>Does joining the waitlist commit me to anything?<i class="pm"></i></summary><p class="a">No. You only sign a contract after the technical call, once you've seen the survey plan and the fixed price.</p></details>
+          <details data-link="cost"><summary><span class="mono">02</span>How much does an early‑access survey cost?<i class="pm"></i></summary><p class="a">Crew and logistics at cost, typically <span data-ph>$150–400k</span> depending on area, depth and terrain. The quote is fixed before mobilisation.</p></details>
+          <details data-link="site"><summary><span class="mono">03</span>Which countries can you survey in?<i class="pm"></i></summary><p class="a">Any country where we can get land access and ship equipment. Offshore we can work in up to 2 km of water, and on land up to 3 km of altitude.</p></details>
+          <details data-link="site slot"><summary><span class="mono">04</span>What if my site isn't selected?<i class="pm"></i></summary><p class="a">We tell you why and keep you first in line for general availability. Often it's only a timing issue.</p></details>
+          <details><summary><span class="mono">05</span>Who owns the results?<i class="pm"></i></summary><p class="a">You do. We publish anonymised validation figures only with your written consent.</p></details>
+        </div>
       </div>
     </div>
   </section>
@@ -233,39 +281,67 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script type="module">
-import { boot } from './site.js';
+import { boot, go } from './site.js';
 const { ScrollTrigger } = boot();
+const $ = id => document.getElementById(id);
 
-/* cohort slots */
-const TOTAL = 40, TAKEN = 27, slots = document.getElementById('slots');
+/* module helper: update the generated bar (status dot/text + readout) */
+const setMod = (m, status, text, read) => {
+  m.dataset.status = status;
+  const st = m.querySelector(':scope > .mod__bar .mod__st');
+  if (st) { st.className = 'mod__st mod__st--' + status; if (text != null) st.textContent = text; }
+  const b = m.querySelector(':scope > .mod__bar .mod__r > b');
+  if (b && read != null) b.textContent = read;
+};
+$('back').addEventListener('click', e => { e.preventDefault(); go($('apply')); setTimeout(() => $('n').focus({ preventScroll: true }), 900); });
+
+/* M-01 cohort slots */
+const TOTAL = 40, TAKEN = 27, slots = $('slots'), cohort = $('cohortMod');
 slots.innerHTML = Array.from({ length: TOTAL }, (_, i) => `<i class="${i < TAKEN ? 't' : ''}${i === TAKEN ? ' you' : ''}"></i>`).join('');
 
-/* form: progress counter, validation, success state (prototype — nothing is sent) */
-const form = document.getElementById('form'), card = document.getElementById('formCard'), prog = document.getElementById('prog');
+/* M-03 form: progress readout, statuses, validation, success state (prototype — nothing is sent) */
+const form = $('form'), card = $('formCard'), fbar = $('fbar');
 const req = { n: v => v.trim().length > 1, e: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), c: v => v.trim().length > 1 };
-const check = id => { const el = document.getElementById(id), ok = req[id](el.value); el.parentElement.classList.toggle('err', !ok); return ok; };
-const count = () => { const done = Object.keys(req).filter(id => req[id](document.getElementById(id).value)).length + 2 + (document.getElementById('l').value.trim() ? 1 : 0); prog.textContent = `${Math.min(6, done)} / 6`; };
-form.addEventListener('input', count); count();
-Object.keys(req).forEach(id => document.getElementById(id).addEventListener('blur', () => check(id)));
+const check = id => { const el = $(id), ok = req[id](el.value); el.parentElement.classList.toggle('err', !ok); return ok; };
+let dirty = false;
+const count = () => {
+  const done = Math.min(6, Object.keys(req).filter(id => req[id]($(id).value)).length + 2 + ($('l').value.trim() ? 1 : 0));
+  fbar.style.width = (done / 6 * 100) + '%';
+  if (!card.classList.contains('is-sent')) setMod(card, dirty ? 'live' : 'idle', dirty ? 'Filling in' : 'Ready', `${done}/6 fields`);
+  return done;
+};
+form.addEventListener('input', () => { dirty = true; count(); }); form.addEventListener('change', () => { dirty = true; count(); });
+count();
+Object.keys(req).forEach(id => $(id).addEventListener('blur', () => check(id)));
 form.addEventListener('submit', e => {
   e.preventDefault();
   const ok = Object.keys(req).map(check).every(Boolean);
   if (!ok) { form.querySelector('.err .inp')?.focus(); return; }
   const b = form.querySelector('button'); b.disabled = true; b.querySelector('span').textContent = 'Joining…';
+  setMod(card, 'live', 'Submitting', null);
   setTimeout(() => {
-    document.getElementById('okMail').textContent = document.getElementById('e').value;
+    $('okMail').textContent = $('e').value;
     card.classList.add('is-sent');
-    const you = slots.querySelector('.you'); you.classList.add('t');
-    document.getElementById('taken').textContent = TAKEN + 1;
+    slots.querySelector('.you').classList.add('t');
+    $('left').textContent = TOTAL - TAKEN - 1;
+    $('posN').textContent = TAKEN + 1;
+    setMod(card, 'ok', 'Applied', `${count()}/6 fields`);
+    setMod(cohort, 'ok', `You're #${TAKEN + 1}`, `${TAKEN + 1}/40`);
   }, 900);
 });
 
-/* path: dot travels as you read */
-const fill = document.getElementById('pfill'), dot = document.getElementById('pdot'), sts = [...document.querySelectorAll('.station')];
+/* M-05..07 pipeline: the dot travels as you read; modules go queued → in progress → passed */
+const fill = $('pfill'), dot = $('pdot'), sts = [...document.querySelectorAll('.station')];
+const labels = [['Queued', 'In progress', 'Passed']];
 ScrollTrigger.create({ trigger: '#path', start: 'top 75%', end: 'bottom 45%', onUpdate: st => {
   const p = st.progress, x = p * 100;
   fill.style.width = x + '%'; dot.style.left = x + '%';
-  sts.forEach((s, i) => s.classList.toggle('on', p >= i / 3 - .01));
+  const k = sts.filter((s, i) => p >= i / 3 - .01).length;
+  sts.forEach((s, i) => {
+    s.classList.toggle('on', i < k);
+    const state = p >= .98 || i < k - 1 ? 2 : i === k - 1 ? 1 : 0;
+    setMod(s.querySelector('.mod'), ['idle', 'live', 'ok'][state], labels[0][state]);
+  });
 } });
 </script>
 </body>

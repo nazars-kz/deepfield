@@ -175,10 +175,10 @@ function hazards(lat, lon, tect) {
   return { seis, tect: tectS, volc, overall, level, qs, rate, maxQ, meanDepth, vs, live };
 }
 
-const BASE = { cu: 0.03, au: 0.05, fe: 0.03, zn: 0.03, ni: 0.015, li: 0.012, ree: 0.01, u: 0.015, pgm: 0.005, co: 0.006, sn: 0.01 };
+const BASE = { cu: 0.03, au: 0.05, fe: 0.03, zn: 0.03, ni: 0.015, li: 0.012, ree: 0.01, u: 0.015, pgm: 0.005, co: 0.006, sn: 0.01, oil: 0.015, gas: 0.012 };
 function prospectivity(lat, lon, water, tect) {
   const p = {};
-  Object.keys(COMMODITIES).forEach((c) => (p[c] = water ? 0.004 : BASE[c]));
+  Object.keys(COMMODITIES).forEach((c) => (p[c] = water ? (c === 'oil' || c === 'gas' ? BASE[c] * 0.5 : 0.004) : BASE[c]));
   const hits = [];
   for (const [name, plat, plon, r, w] of PROVINCES) {
     const d = hav(lat, lon, plat, plon);
@@ -191,7 +191,7 @@ function prospectivity(lat, lon, water, tect) {
     const b = Math.exp(-tect.dist / 350);
     p.cu = 1 - (1 - p.cu) * (1 - 0.14 * b); p.au = 1 - (1 - p.au) * (1 - 0.1 * b);
   }
-  if (water) Object.keys(p).forEach((c) => (p[c] *= c === 'sn' ? 0.8 : 0.35));
+  if (water) Object.keys(p).forEach((c) => (p[c] *= c === 'sn' ? 0.8 : c === 'oil' || c === 'gas' ? 0.85 : 0.35));
   hits.sort((a, b) => b.f - a.f);
   return { p, provinces: hits };
 }
@@ -251,7 +251,35 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   const alt = Math.max(0.004, gDistT - 1);
   gDistT = clamp(1 + alt * Math.exp(e.deltaY * 0.0011), 1.012, 5.5);
+  // zoom towards the cursor: remember the surface point under it and keep it there while the distance eases
+  if (!flying) {
+    const r = canvas.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -((e.clientY - r.top) / r.height) * 2 + 1;
+    if (zoomAnchor && Math.hypot(zoomAnchor.x - nx, zoomAnchor.y - ny) < 0.012) zoomAnchor.until = performance.now() + 900; // same cursor spot: keep the original surface point
+    else { const hit = rayHitNdc(nx, ny); zoomAnchor = hit ? { dir: hit.normalize(), x: nx, y: ny, until: performance.now() + 900 } : null; }
+  }
 }, { passive: false });
+let zoomAnchor = null;
+const _ray = new THREE.Raycaster(), _q = new THREE.Quaternion(), _hv = new THREE.Vector3();
+function rayHitNdc(nx, ny) {
+  _ray.setFromCamera({ x: nx, y: ny }, gCam);
+  const o = _ray.ray.origin, d = _ray.ray.direction;
+  const b = o.dot(d), c = o.lengthSq() - 1, disc = b * b - c;
+  if (disc < 0) return null;
+  const t = -b - Math.sqrt(disc);
+  return o.clone().addScaledVector(d, t);
+}
+// rotate the camera about the globe centre so the anchored surface point sits back under the cursor
+function applyZoomAnchor() {
+  if (!zoomAnchor) return;
+  if (performance.now() > zoomAnchor.until && Math.abs(gCam.position.length() - gDistT) < 0.002) { zoomAnchor = null; return; }
+  gCam.lookAt(0, 0, 0); gCam.updateMatrixWorld();
+  const cur = rayHitNdc(zoomAnchor.x, zoomAnchor.y);
+  if (!cur) return;
+  _q.setFromUnitVectors(cur.normalize(), _hv.copy(zoomAnchor.dir));
+  gCam.position.applyQuaternion(_q);
+  gCam.lookAt(0, 0, 0);
+}
 const sCtl = new OrbitControls(sCam, canvas);
 Object.assign(sCtl, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 2.2, maxDistance: 85, maxPolarAngle: Math.PI * 0.62, autoRotate: true, autoRotateSpeed: 0.4, enabled: false });
 
@@ -606,7 +634,7 @@ function computeAnalysis() {
 
 function flyTo(lat, lon, dist = 2.2, dur = 1.6) {
   const from = gCam.position.clone(), d0 = from.length();
-  const to = dirFromLatLon(lat + 8, lon, 1).normalize();
+  const to = dirFromLatLon(lat, lon, 1).normalize();
   const fromN = from.clone().normalize();
   const o = { t: 0 };
   flying = true; gDistT = dist;
@@ -1212,6 +1240,8 @@ const ORE_STYLE = {
   u: { host: '#2c2a28', a: M({ color: '#141414', metalness: 0.4, roughness: 0.35 }), b: M({ color: '#e5f24a', roughness: 0.5, emissive: '#9fb300', emissiveIntensity: 0.5 }), shapeA: 'botryoid', shapeB: 'flake' },
   pgm: { host: '#26282a', a: M({ color: '#dfe3e8', metalness: 1, roughness: 0.2 }), b: M({ color: '#151515', metalness: 0.6, roughness: 0.4 }), shapeA: 'nugget', shapeB: 'octa' },
   co: { host: '#2e2a2a', a: M({ color: '#d0679b', roughness: 0.35, emissive: '#4a0f2a', emissiveIntensity: 0.3 }), b: M({ color: '#7d8188', metalness: 1, roughness: 0.3 }), shapeA: 'needle', shapeB: 'cube' },
+  oil: { host: '#2e2923', a: M({ color: '#07070a', roughness: 0.06, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.55, emissive: '#1a1004', emissiveIntensity: 0.25 }), b: M({ color: '#4f463b', roughness: 0.95, envMapIntensity: 0.3 }), shapeA: 'sphere', shapeB: 'nugget' },
+  gas: { host: '#272b30', a: M({ color: '#dff4ff', roughness: 0.05, transparent: true, opacity: 0.38, transmission: 0.6, thickness: 0.25, ior: 1.1, emissive: '#7fd3ff', emissiveIntensity: 0.22, depthWrite: false }), b: M({ color: '#4a5056', roughness: 0.9, envMapIntensity: 0.3 }), shapeA: 'sphere', shapeB: 'block' },
   sn: { host: '#2f2c29', a: M({ color: '#3a2618', metalness: 0.3, roughness: 0.25 }), b: M({ color: '#ece8e1', roughness: 0.25, transmission: 0.35, thickness: 0.2 }), shapeA: 'bipyramid', shapeB: 'prism' },
 };
 function shapeGeo(kind, s, rnd) {
@@ -1224,6 +1254,7 @@ function shapeGeo(kind, s, rnd) {
     case 'lath': return crystalGeo(s * 0.28, s * 2.6, 4, 1.4);
     case 'octa': return new THREE.OctahedronGeometry(s * 0.7, 0);
     case 'bipyramid': { const g = new THREE.OctahedronGeometry(s * 0.6, 0); g.scale(0.8, 1.4, 0.8); return g; }
+    case 'sphere': return new THREE.IcosahedronGeometry(s * 0.78, 2);
     case 'cube': return new THREE.BoxGeometry(s, s, s);
     case 'tetra': return new THREE.TetrahedronGeometry(s * 0.7, 0);
     case 'plate': return new THREE.BoxGeometry(s * 1.5, s * 0.12, s * 1.1);
@@ -1447,7 +1478,7 @@ function pickGlobe(e) {
   const t = -b - Math.sqrt(disc);
   return latLonFromDir(o.clone().addScaledVector(d, t));
 }
-canvas.addEventListener('pointerdown', (e) => (down = { x: e.clientX, y: e.clientY }));
+canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; zoomAnchor = null; });
 canvas.addEventListener('pointerup', (e) => {
   if (!down || S.view !== 'globe') return;
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
@@ -1484,7 +1515,7 @@ function loop() {
   const dt = clock.getDelta(), t = clock.elapsedTime;
   if (S.view === 'globe' && globe) {
     const cd = gCam.position.length();
-    if (!flying) gCam.position.setLength(lerp(cd, gDistT, 1 - Math.exp(-dt * 5)));
+    if (!flying) { gCam.position.setLength(lerp(cd, gDistT, 1 - Math.exp(-dt * 5))); applyZoomAnchor(); }
     const alt = clamp((cd - 1) / 1.4, 0.004, 1);
     gCtl.rotateSpeed = 0.45 * Math.max(0.025, alt);
     gCtl.autoRotateSpeed = 0.35 * Math.max(0.03, alt);

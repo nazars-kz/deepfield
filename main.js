@@ -1496,8 +1496,15 @@ const fdrag = { th: 0, el: 0, vth: 0 };
    Text helpers
    ========================================================= */
 function splitWords(el) {
-  const words = el.textContent.trim().split(/\s+/);
-  el.innerHTML = words.map((w) => `<span class="w"><span class="wi">${w}</span></span>`).join(' ');
+  // keeps <br> line breaks and marks words inside <em> as outlined (.w.o)
+  const out = [];
+  const walk = (node, em) => node.childNodes.forEach((n) => {
+    if (n.nodeType === 3) n.textContent.split(/\s+/).filter(Boolean).forEach((w) => out.push(`<span class="w${em ? ' o' : ''}"><span class="wi">${w}</span></span>`));
+    else if (n.nodeName === 'BR') out.push('<br>');
+    else walk(n, em || n.nodeName === 'EM');
+  });
+  walk(el, false);
+  el.innerHTML = out.join(' ').replace(/ ?<br> ?/g, '<br>');
   return el.querySelectorAll('.wi');
 }
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#·—';
@@ -1629,7 +1636,8 @@ function buildLabels() {
   DEPOSITS.forEach((d, i) => {
     depLabels.push(makeLabel('', d.color, `<span class="mono code">${d.code}</span><span class="name">${d.name}</span><span class="mono meta">${fmt(d.depthM)} m · ${d.conf}%</span>`));
     const li = document.createElement('li');
-    li.innerHTML = `<i class="c" style="background:${d.color};box-shadow:0 0 10px ${d.color}"></i><span class="nm">${d.name}<small>${d.code} · ${d.conf}% · ${d.ton}</small></span><span class="mono meta">${fmt(d.depthM)} m</span>`;
+    li.style.setProperty('--c', d.color);
+    li.innerHTML = `<i class="c" style="background:${d.color}"></i><span class="nm">${d.name}<small>${d.code} · ${d.conf}% · ${d.ton}</small></span><span class="dbar"><i style="--d:${Math.min(1, d.depthM / 5000).toFixed(3)}"></i></span><span class="mono meta">${fmt(d.depthM)}<small> m</small></span>`;
     li.addEventListener('mouseenter', () => setHover(i));
     li.addEventListener('mouseleave', () => setHover(-1));
     list.appendChild(li);
@@ -1642,7 +1650,7 @@ function buildLabels() {
     siteLabels.push(makeLabel(`label--site${s.target ? ' is-target' : ''}`, null, `<span class="name">${s.name}</span><span class="mono meta">${s.cc} · ${s.status}</span>`));
     const li = document.createElement('li');
     if (s.target) li.className = 'is-target';
-    li.innerHTML = `<i></i><span>${s.name} · ${s.cc}</span><em>${s.status}</em>`;
+    li.innerHTML = `<i></i><span>${s.name} · ${s.cc}</span><b class="sig" style="--s:${(0.3 + ((s.name.length * 37) % 70) / 100).toFixed(2)}"><i></i><i></i><i></i><i></i></b><em>${s.status}</em>`;
     sl.appendChild(li);
   });
   DEPTH_MARKS.forEach((m) => {
@@ -1838,6 +1846,7 @@ function setupScroll() {
         const lp = clamp((p - b0) / (bounds[i + 1] - b0), 0, 1);
         s.classList.toggle('is-active', p >= bounds[i] && (p < bounds[i + 1] || i === 2));
         s.querySelector('.bar').style.strokeDashoffset = 75.4 * (1 - lp);
+        s.style.setProperty('--lp', lp.toFixed(3));
       });
     },
   });
@@ -1885,6 +1894,7 @@ const progArc = document.getElementById('progArc');
 const coreKm = document.getElementById('coreKm');
 const oreHint = document.getElementById('oreHint');
 const coreItems = [...document.querySelectorAll('#coreList li')];
+const coreCol = document.getElementById('coreCol');
 const roDepth = document.getElementById('roDepth'), roRefl = document.getElementById('roRefl'), roSnr = document.getElementById('roSnr'), roPts = document.getElementById('roPts');
 let last = performance.now(), autoRot = 0, sweepT = 0, frameN = 0, smoothVel = 0, spin = 0, lastSolid = -1;
 const qSpin = new THREE.Quaternion(), UP = new V3(0, 1, 0);
@@ -2124,6 +2134,7 @@ function tick(now) {
       coreKm.textContent = `${km.toFixed(1)} km`;
       const idx = km < 5 ? 0 : km < 18 ? 1 : km < 35 ? 2 : km < 100 ? 3 : 4;
       coreItems.forEach((li, j) => li.classList.toggle('is-on', j === idx));
+      coreCol?.style.setProperty('--k', gaugeFrac(km).toFixed(4));
     }
     const deg = (a) => (((a * 180) / Math.PI) % 360 + 360) % 360;
     camRead.textContent = `θ ${deg(th).toFixed(1).padStart(5, '0')} · φ ${deg(el).toFixed(1).padStart(4, '0')} · R ${r < 1000 ? r.toFixed(1) : fmt(r)}`;
@@ -2185,4 +2196,46 @@ function start() {
   gsap.from(hw, { yPercent: 110, duration: 1.4, stagger: 0.06, ease: 'power4.out', delay: 0.5 });
   gsap.from('.hero [data-fade], .hero .tag', { opacity: 0, y: 18, duration: 1.2, stagger: 0.1, ease: 'power3.out', delay: 0.9 });
   gsap.from('.nav > *', { opacity: 0, y: -10, duration: 1, stagger: 0.08, delay: 0.3 });
+  startDecor();
 }
+
+
+/* =========================================================
+   Decorative instruments for the text blocks (hero oscilloscope, CTA target)
+   ========================================================= */
+function startDecor() {
+  const path = document.getElementById('oscPath'), hz = document.getElementById('oscHz');
+  const ticks = document.querySelector('.ct-ticks');
+  if (ticks && !ticks.childNodes.length) {
+    let h = '';
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2, r1 = 190, r2 = i % 6 ? 183 : 172;
+      h += `<line x1="${(200 + Math.sin(a) * r1).toFixed(1)}" y1="${(200 - Math.cos(a) * r1).toFixed(1)}" x2="${(200 + Math.sin(a) * r2).toFixed(1)}" y2="${(200 - Math.cos(a) * r2).toFixed(1)}"/>`;
+    }
+    // 81 sensors on three rings, like the real array
+    [[140, 27], [92, 27], [46, 27]].forEach(([r, n], k) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + k * 0.11; h += `<circle class="ct-g" cx="${(200 + Math.sin(a) * r).toFixed(1)}" cy="${(200 - Math.cos(a) * r).toFixed(1)}" r="1.6" style="--i:${(i / n + k * 0.33).toFixed(3)}"/>`; } });
+    ticks.innerHTML = h;
+  }
+  if (!path) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = 0;
+  const draw = (now) => {
+    if (now - last > 33) {
+      last = now;
+      const t = now / 1000, N = 80;
+      let d = '';
+      for (let i = 0; i <= N; i++) {
+        const x = (i / N) * 160, u = i / N;
+        const env = Math.exp(-(((u - ((t * 0.35) % 1.4) + 0.2) / 0.12) ** 2));
+        const y = 14 + Math.sin(u * 38 - t * 9) * 8 * env + Math.sin(u * 90 + t * 3) * 1.1 + Math.sin(u * 13 - t * 2) * 1.4;
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2);
+      }
+      path.setAttribute('d', d);
+      if (hz) hz.textContent = (28 + Math.sin(t * 0.7) * 6 + Math.sin(t * 2.3)).toFixed(1);
+    }
+    if (!reduced && window.scrollY < innerHeight * 1.6) requestAnimationFrame(draw);
+    else setTimeout(() => requestAnimationFrame(draw), 400);
+  };
+  requestAnimationFrame(draw);
+}
+

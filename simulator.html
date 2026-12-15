@@ -49,8 +49,8 @@
   <div class="app">
     <!-- LEFT: deployment -->
     <aside class="col col--left">
-      <section class="card" id="siteCard">
-        <header class="card__head"><h2>Deployment site</h2><span class="chip" id="siteChip">Not placed</span></header>
+      <section class="sec" id="siteCard">
+        <header class="sec__head"><h2>Deployment site</h2><span class="chip" id="siteChip">Not placed</span></header>
 
         <div class="empty" id="siteEmpty">
           <div class="empty__ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/></svg></div>
@@ -58,29 +58,31 @@
         </div>
 
         <div class="site" id="siteBody" hidden>
-          <div class="coord">
-            <div><span class="lbl">Latitude</span><b id="sLat">—</b></div>
-            <div><span class="lbl">Longitude</span><b id="sLon">—</b></div>
-          </div>
-          <div class="metric">
-            <span class="lbl" id="sElevLbl">Elevation</span>
-            <b id="sElev">—</b>
-            <span class="src mono" id="sElevSrc"></span>
-          </div>
-          <ul class="rules" id="rules">
-            <li data-rule="alt"><i></i><span>Altitude ≤ 3,000 m</span><em></em></li>
-            <li data-rule="depth"><i></i><span>Water depth ≤ 2,000 m</span><em></em></li>
-          </ul>
-          <dl class="ctx">
-            <div><dt>Setting</dt><dd id="sSetting">—</dd></div>
-            <div><dt>Tectonic plate</dt><dd id="sPlate">—</dd></div>
-            <div><dt>Province</dt><dd id="sProv">—</dd></div>
+          <dl class="rows">
+            <div class="row"><dt>Latitude</dt><dd id="sLat">—</dd></div>
+            <div class="row"><dt>Longitude</dt><dd id="sLon">—</dd></div>
+            <div class="row metric"><dt id="sElevLbl">Elevation</dt><dd><span id="sElev">—</span><small class="src" id="sElevSrc"></small></dd></div>
           </dl>
+          <div class="subgrp">
+            <h3 class="sub-h">Deployment rules</h3>
+            <ul class="rules" id="rules">
+              <li data-rule="alt"><i></i><span>Altitude ≤ 3,000 m</span><em></em></li>
+              <li data-rule="depth"><i></i><span>Water depth ≤ 2,000 m</span><em></em></li>
+            </ul>
+          </div>
+          <div class="subgrp">
+            <h3 class="sub-h">Context</h3>
+            <dl class="rows rows--ctx">
+              <div class="row"><dt>Setting</dt><dd id="sSetting">—</dd></div>
+              <div class="row"><dt>Plate</dt><dd id="sPlate">—</dd></div>
+              <div class="row"><dt>Province</dt><dd id="sProv">—</dd></div>
+            </dl>
+          </div>
         </div>
       </section>
 
-      <section class="card">
-        <header class="card__head"><h2>Survey parameters</h2></header>
+      <section class="sec">
+        <header class="sec__head"><h2>Survey parameters</h2></header>
         <div class="field">
           <span class="lbl">Footprint radius</span>
           <div class="seg" data-param="radius"><i class="seg__pill"></i><button data-v="5">5 km</button><button data-v="10" class="is-on">10 km</button><button data-v="20">20 km</button></div>
@@ -89,11 +91,16 @@
           <span class="lbl">Imaging depth</span>
           <div class="seg" data-param="depth"><i class="seg__pill"></i><button data-v="2">2 km</button><button data-v="5" class="is-on">5 km</button><button data-v="8">8 km</button></div>
         </div>
-        <div class="est mono">
-          <div><span>Geophones</span><b id="eNodes">—</b></div>
-          <div><span>Field time</span><b id="eTime">—</b></div>
-          <div><span>Mode</span><b id="eMode">—</b></div>
-        </div>
+        <dl class="rows est">
+          <div class="row"><dt>Geophones</dt><dd id="eNodes">—</dd></div>
+          <div class="row"><dt>Field time</dt><dd id="eTime">—</dd></div>
+          <div class="row"><dt>Mode</dt><dd id="eMode">—</dd></div>
+        </dl>
+      </section>
+
+      <section class="sec">
+        <header class="sec__head"><h2>Quick picks</h2><span class="chip chip--mute">Known regions</span></header>
+        <div class="presets" id="presets"></div>
       </section>
 
       <div class="cta">
@@ -102,11 +109,6 @@
         </button>
         <p class="cta__hint" id="scanHint">Place the array on a valid site first.</p>
       </div>
-
-      <section class="card card--flat">
-        <header class="card__head"><h2>Quick picks</h2></header>
-        <div class="presets" id="presets"></div>
-      </section>
     </aside>
 
     <!-- CENTER: viewport -->
@@ -227,7 +229,7 @@
           <header class="card__head"><h2>Map style</h2></header>
           <div class="seg seg--3" id="styleSeg"><i class="seg__pill"></i>
             <button data-v="seismic" class="is-on">Seismic heat</button>
-            <button data-v="plates">Plate boundaries</button>
+            <button data-v="plates">Plates</button>
             <button data-v="volc">Volcanoes</button>
           </div>
           <p class="sub" id="styleDesc"></p>

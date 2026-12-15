@@ -81,15 +81,34 @@
       <div class="sticky">
         <div class="hero__content">
           <div class="hero__main">
-            <p class="tag mono"><i class="dot"></i>Subsurface intelligence</p>
-            <h1 data-split>Listening to the planet, kilometres down.</h1>
-            <p class="lead" data-fade>Deepfield arrays are deployed across 40+ basins. Each one turns seismic echoes into a volumetric map of plates, strata and mineral bodies.</p>
-            <div class="hero__ctas" data-fade>
-              <a class="btn" href="#scan"><span>Enter a survey</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg></i></a>
-              <a class="link mono" href="simulator.html">Try the simulator ↗</a>
+            <div class="hero__k">
+              <p class="tag mono"><i class="dot"></i>Subsurface intelligence</p>
+              <div class="osc" data-fade aria-hidden="true">
+                <svg viewBox="0 0 160 28" preserveAspectRatio="none"><path id="oscPath" d="M0 14 L160 14" /></svg>
+                <span class="mono">CH&nbsp;81 · <b id="oscHz">28.0</b>&nbsp;Hz</span>
+              </div>
+            </div>
+            <h1 data-split>Listening to the planet, <br>kilometres down.</h1>
+            <div class="hero__sub">
+              <i class="hero__leader" aria-hidden="true"><b></b></i>
+              <div class="hero__copy">
+                <p class="lead" data-fade>Deepfield arrays are deployed across 40+ basins. Each one turns seismic echoes into a volumetric map of plates, strata and mineral bodies.</p>
+                <div class="hero__ctas" data-fade>
+                  <a class="btn" href="#scan"><span>Enter a survey</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg></i></a>
+                  <a class="link mono" href="simulator.html">Try the simulator ↗</a>
+                </div>
+              </div>
             </div>
           </div>
-          <ul class="sites mono" data-fade id="siteList"></ul>
+          <div class="hero__side" data-fade>
+            <div class="sites__head mono"><span><i class="rec-dot"></i>Stations online</span><b>40+ basins</b></div>
+            <ul class="sites mono" id="siteList"></ul>
+            <div class="sites__foot mono"><span>Array</span><b>DF‑7</b><span>Sync</span><b>GNSS ±20 ns</b></div>
+          </div>
+          <div class="ruler mono" data-fade aria-hidden="true">
+            <span class="ruler__lbl">Source band · Hz</span>
+            <div class="ruler__scale"><i class="M" style="left:0.00%"><b>0.5</b></i><i class="M" style="left:11.23%"><b>1</b></i><i class="M" style="left:22.45%"><b>2</b></i><i class="M" style="left:37.30%"><b>5</b></i><i class="M" style="left:48.52%"><b>10</b></i><i class="M" style="left:59.75%"><b>20</b></i><i class="M" style="left:74.59%"><b>50</b></i><i class="M" style="left:85.82%"><b>100</b></i><i class="M" style="left:100.00%"><b>240</b></i><i style="left:1.04%"></i><i style="left:2.08%"></i><i style="left:3.13%"></i><i style="left:4.17%"></i><i style="left:5.21%"></i><i style="left:6.25%"></i><i style="left:7.29%"></i><i style="left:8.33%"></i><i style="left:9.38%"></i><i style="left:10.42%"></i><i style="left:11.46%"></i><i style="left:13.54%"></i><i style="left:14.58%"></i><i style="left:15.63%"></i><i style="left:16.67%"></i><i style="left:17.71%"></i><i style="left:18.75%"></i><i style="left:19.79%"></i><i style="left:20.83%"></i><i style="left:21.88%"></i><i style="left:22.92%"></i><i style="left:23.96%"></i><i style="left:26.04%"></i><i style="left:27.08%"></i><i style="left:28.13%"></i><i style="left:29.17%"></i><i style="left:30.21%"></i><i style="left:31.25%"></i><i style="left:32.29%"></i><i style="left:33.33%"></i><i style="left:34.38%"></i><i style="left:35.42%"></i><i style="left:36.46%"></i><i style="left:38.54%"></i><i style="left:39.58%"></i><i style="left:40.63%"></i><i style="left:41.67%"></i><i style="left:42.71%"></i><i style="left:43.75%"></i><i style="left:44.79%"></i><i style="left:45.83%"></i><i style="left:46.88%"></i><i style="left:47.92%"></i><i style="left:48.96%"></i><i style="left:51.04%"></i><i style="left:52.08%"></i><i style="left:53.13%"></i><i style="left:54.17%"></i><i style="left:55.21%"></i><i style="left:56.25%"></i><i style="left:57.29%"></i><i style="left:58.33%"></i><i style="left:59.38%"></i><i style="left:60.42%"></i><i style="left:61.46%"></i><i style="left:63.54%"></i><i style="left:64.58%"></i><i style="left:65.63%"></i><i style="left:66.67%"></i><i style="left:67.71%"></i><i style="left:68.75%"></i><i style="left:69.79%"></i><i style="left:70.83%"></i><i style="left:71.88%"></i><i style="left:72.92%"></i><i style="left:73.96%"></i><i style="left:76.04%"></i><i style="left:77.08%"></i><i style="left:78.13%"></i><i style="left:79.17%"></i><i style="left:80.21%"></i><i style="left:81.25%"></i><i style="left:82.29%"></i><i style="left:83.33%"></i><i style="left:84.38%"></i><i style="left:85.42%"></i><i style="left:86.46%"></i><i style="left:88.54%"></i><i style="left:89.58%"></i><i style="left:90.63%"></i><i style="left:91.67%"></i><i style="left:92.71%"></i><i style="left:93.75%"></i><i style="left:94.79%"></i><i style="left:95.83%"></i><i style="left:96.88%"></i><i style="left:97.92%"></i><i style="left:98.96%"></i><i class="ruler__band"></i><i class="ruler__cur"></i></div>
+          </div>
         </div>
       </div>
     </section>
@@ -98,22 +117,38 @@
     <section class="scan" id="scan">
       <div class="sticky">
         <div class="scan__head">
+          <span class="ghost" aria-hidden="true">02</span>
           <p class="tag mono"><i class="dot"></i>02 · Acquisition</p>
-          <h2 data-split>From a single pulse to a full volume.</h2>
+          <h2 data-split>From a single pulse <br>to a full volume.</h2>
         </div>
 
         <ol class="steps">
           <li class="step is-active" data-step="0">
-            <svg class="step__ring" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
-            <div><span class="step__t">Emit</span><p>A broadband source fires a controlled pulse, 0.5–240 Hz. Wavefronts travel through rock at 2–7 km/s.</p></div>
+            <svg class="step__ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
+            <div class="step__tab"><span class="mono step__n">01</span><span class="step__t">Emit</span><i class="step__fill"></i></div>
+            <div class="step__card">
+              <span class="step__big">01<small class="mono">/ 03</small></span>
+              <p>A broadband source fires a controlled pulse, 0.5–240 Hz. Wavefronts travel through rock at 2–7 km/s.</p>
+              <div class="step__kv mono"><span>Band<b>0.5–240 Hz</b></span><span>Velocity<b>2–7 km/s</b></span><span>Sweep<b>2.4 s</b></span></div>
+            </div>
           </li>
           <li class="step" data-step="1">
-            <svg class="step__ring" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
-            <div><span class="step__t">Listen</span><p>81 geophones record every echo. Each boundary between rock layers returns its own reflection signature.</p></div>
+            <svg class="step__ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
+            <div class="step__tab"><span class="mono step__n">02</span><span class="step__t">Listen</span><i class="step__fill"></i></div>
+            <div class="step__card">
+              <span class="step__big">02<small class="mono">/ 03</small></span>
+              <p>81 geophones record every echo. Each boundary between rock layers returns its own reflection signature.</p>
+              <div class="step__kv mono"><span>Channels<b>81</b></span><span>Horizons<b>6</b></span><span>Timing<b>GNSS</b></span></div>
+            </div>
           </li>
           <li class="step" data-step="2">
-            <svg class="step__ring" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
-            <div><span class="step__t">Reconstruct</span><p>Full‑waveform inversion turns millions of arrival times into a classified 3D point volume.</p></div>
+            <svg class="step__ring" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" class="trk" /><circle cx="14" cy="14" r="12" class="bar" /></svg>
+            <div class="step__tab"><span class="mono step__n">03</span><span class="step__t">Reconstruct</span><i class="step__fill"></i></div>
+            <div class="step__card">
+              <span class="step__big">03<small class="mono">/ 03</small></span>
+              <p>Full‑waveform inversion turns millions of arrival times into a classified 3D point volume.</p>
+              <div class="step__kv mono"><span>Points<b>38.4 M</b></span><span>Passes<b>40</b></span><span>First volume<b>72 h</b></span></div>
+            </div>
           </li>
         </ol>
 
@@ -133,10 +168,15 @@
     <!-- 03 MODEL -->
     <section class="model" id="model">
       <div class="sticky">
-        <aside class="panel model__panel interactive">
+        <div class="model__head">
+          <span class="ghost" aria-hidden="true">03</span>
           <p class="tag mono"><i class="dot"></i>03 · Model</p>
-          <h2 data-split>A readable map of the underground.</h2>
+          <h2 data-split>A readable map <br>of the underground.</h2>
           <p class="body">Every point carries velocity, density and lithology. Separate strata, trace plate boundaries, isolate anomalies.</p>
+        </div>
+
+        <aside class="panel model__panel interactive">
+          <div class="reg__head mono"><span>Deposit register</span><span class="rec"><i></i>5 anomalies · live</span></div>
           <div class="seg mono" role="tablist">
             <i class="seg__pill"></i>
             <button class="is-on" data-mode="0">Strata</button>
@@ -144,7 +184,9 @@
             <button data-mode="2">Deposits</button>
             <button data-mode="3">Plates</button>
           </div>
+          <div class="deps__head mono"><span>Deposit</span><span class="deps__scale"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5 km</i></span></div>
           <ul class="deps" id="depList"></ul>
+          <p class="reg__foot mono"><span>Hover a row to isolate it in the volume</span></p>
         </aside>
 
         <div class="stats">
@@ -160,20 +202,29 @@
     <!-- 04 DEPTH -->
     <section class="depth" id="depth">
       <div class="sticky">
+        <div class="depth__scrim" aria-hidden="true"></div>
         <div class="depth__head">
+          <span class="ghost" aria-hidden="true">04</span>
           <p class="tag mono"><i class="dot"></i>04 · Section</p>
-          <h2 data-split>Five kilometres of data. A hundred and fifty of context.</h2>
+          <h2 data-split>Five kilometres of data. <br>A hundred and fifty of context.</h2>
           <p class="body">Points resolve into a continuous section. Below the survey floor, the model is constrained by regional tomography — all the way to the partially molten asthenosphere.</p>
         </div>
-        <div class="core panel">
-          <div class="panel__head mono"><span>Core log</span><span id="coreKm">0.0 km</span></div>
-          <ul class="core__list mono" id="coreList">
-            <li data-k="0"><i style="--c:#a88b62"></i><span>Sedimentary cover</span><em>0–5</em></li>
-            <li data-k="1"><i style="--c:#8f7a7c"></i><span>Upper crust</span><em>5–18</em></li>
-            <li data-k="2"><i style="--c:#56625f"></i><span>Lower crust</span><em>18–35</em></li>
-            <li data-k="3"><i style="--c:#4b5a3e"></i><span>Lithospheric mantle</span><em>35–100</em></li>
-            <li data-k="4"><i style="--c:#ff5a1f"></i><span>Asthenosphere</span><em>100+</em></li>
-          </ul>
+        <div class="core">
+          <div class="core__h mono"><span>Core log</span><b id="coreKm">0.0 km</b></div>
+          <div class="core__body">
+            <div class="core__col" id="coreCol" aria-hidden="true">
+              <i style="--c:#a88b62;--a:0;--b:.3"></i><i style="--c:#8f7a7c;--a:.3;--b:.363"></i><i style="--c:#56625f;--a:.363;--b:.445"></i><i style="--c:#4b5a3e;--a:.445;--b:.759"></i><i style="--c:#ff5a1f;--a:.759;--b:1"></i>
+              <span class="core__mk"><b></b></span>
+              <span class="core__floor mono">survey floor · 5 km</span>
+            </div>
+            <ul class="core__list mono" id="coreList">
+              <li data-k="0" style="--y:.1"><i style="--c:#a88b62"></i><span>Sedimentary cover</span><em>0–5</em></li>
+              <li data-k="1" style="--y:.3"><i style="--c:#8f7a7c"></i><span>Upper crust</span><em>5–18</em></li>
+              <li data-k="2" style="--y:.5"><i style="--c:#56625f"></i><span>Lower crust</span><em>18–35</em></li>
+              <li data-k="3" style="--y:.7"><i style="--c:#4b5a3e"></i><span>Lithospheric mantle</span><em>35–100</em></li>
+              <li data-k="4" style="--y:.9"><i style="--c:#ff5a1f"></i><span>Asthenosphere</span><em>100+</em></li>
+            </ul>
+          </div>
         </div>
         <p class="hint hint--ore mono" id="oreHint"><i></i>Select a deposit to inspect</p>
       </div>
@@ -181,14 +232,41 @@
 
     <!-- 05 CTA -->
     <section class="cta" id="cta">
+      <div class="cta__target" aria-hidden="true">
+        <svg viewBox="0 0 400 400">
+          <defs><radialGradient id="ctaGlow"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="200" cy="200" r="120" fill="url(#ctaGlow)" class="ct-glow"/>
+          <circle cx="200" cy="200" r="190" class="ct-r ct-r1"/>
+          <circle cx="200" cy="200" r="140" class="ct-r ct-r2"/>
+          <circle cx="200" cy="200" r="92" class="ct-r ct-r3"/>
+          <circle cx="200" cy="200" r="46" class="ct-r ct-r4"/>
+          <g class="ct-ticks"></g>
+          <g class="ct-orbit"><circle cx="200" cy="10" r="4" class="ct-sat"/></g>
+          <circle cx="200" cy="200" r="5" class="ct-core"/>
+          <circle cx="200" cy="200" r="5" class="ct-ping"/>
+          <path d="M200 160V180M200 220V240M160 200H180M220 200H240" class="ct-x"/>
+        </svg>
+        <span class="mono ct-l ct-l1">Ø 20 km footprint</span>
+        <span class="mono ct-l ct-l2">81 sensors · 3 rings</span>
+        <span class="mono ct-l ct-l3">Source · 0.5–240 Hz</span>
+      </div>
       <div class="cta__inner">
+        <span class="ghost" aria-hidden="true">05</span>
         <p class="tag mono"><i class="dot"></i>05 · Survey</p>
-        <h2 data-split>Know the ground before you break it.</h2>
-        <p class="body">Deploy a DF‑7 array on site, or license existing survey volumes across 40+ basins.</p>
-        <div class="hero__ctas">
-          <a class="btn" href="access.html"><span>Get early access</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6" /></svg></i></a>
-          <a class="link mono" href="simulator.html">Run a simulated survey ↗</a>
+        <h2 data-split>Know the ground <br><em>before you break it.</em></h2>
+        <div class="cta__row">
+          <p class="body">Deploy a DF‑7 array on site, or license existing survey volumes across 40+ basins.</p>
+          <div class="hero__ctas">
+            <a class="btn" href="access.html"><span>Get early access</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6" /></svg></i></a>
+            <a class="link mono" href="simulator.html">Run a simulated survey ↗</a>
+          </div>
         </div>
+        <dl class="cta__facts mono">
+          <div><dt>Basins</dt><dd>40+</dd></div>
+          <div><dt>First volume</dt><dd>72 h</dd></div>
+          <div><dt>Survey depth</dt><dd>5 km</dd></div>
+          <div><dt>Ground footprint</dt><dd>81 sensors</dd></div>
+        </dl>
       </div>
       <footer class="foot mono">
         <span>© 2026 Deepfield Systems</span>
