@@ -94,14 +94,15 @@
               <div class="hero__copy">
                 <p class="lead" data-fade>Deepfield arrays are deployed across 40+ basins. Each one turns seismic echoes into a volumetric map of plates, strata and mineral bodies.</p>
                 <div class="hero__ctas" data-fade>
-                  <a class="btn" href="#scan"><span>Enter a survey</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg></i></a>
+                  <a class="btn btn--down" href="#scan"><span>Enter a survey</span><i class="btn__ic"><svg viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></svg></i></a>
                   <a class="link mono" href="simulator.html">Try the simulator ↗</a>
                 </div>
               </div>
             </div>
           </div>
           <div class="hero__side" data-fade>
-            <div class="sites__head mono"><span><i class="rec-dot"></i>Stations online</span><b>40+ basins</b></div>
+            <div class="sites__head mono"><span><i class="rec-dot"></i>Survey network</span><b>7 active · 40+ basins</b></div>
+            <div class="sites__cols mono" aria-hidden="true"><span>Site</span><span>Signal</span><span>Status</span></div>
             <ul class="sites mono" id="siteList"></ul>
             <div class="sites__foot mono"><span>Array</span><b>DF‑7</b><span>Sync</span><b>GNSS ±20 ns</b></div>
           </div>
@@ -234,8 +235,8 @@
     <section class="cta" id="cta">
       <div class="cta__target" aria-hidden="true">
         <svg viewBox="0 0 400 400">
-          <defs><radialGradient id="ctaGlow"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>
-          <circle cx="200" cy="200" r="120" fill="url(#ctaGlow)" class="ct-glow"/>
+          <defs><filter id="ctBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter><radialGradient id="ctaGlow"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".35"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="200" cy="200" r="110" fill="url(#ctaGlow)" class="ct-glow" filter="url(#ctBlur)"/>
           <circle cx="200" cy="200" r="190" class="ct-r ct-r1"/>
           <circle cx="200" cy="200" r="140" class="ct-r ct-r2"/>
           <circle cx="200" cy="200" r="92" class="ct-r ct-r3"/>
@@ -246,9 +247,10 @@
           <circle cx="200" cy="200" r="5" class="ct-ping"/>
           <path d="M200 160V180M200 220V240M160 200H180M220 200H240" class="ct-x"/>
         </svg>
-        <span class="mono ct-l ct-l1">Ø 20 km footprint</span>
-        <span class="mono ct-l ct-l2">81 sensors · 3 rings</span>
-        <span class="mono ct-l ct-l3">Source · 0.5–240 Hz</span>
+        <span class="mono ct-l ct-l1">Ø 20 km survey footprint</span>
+        <span class="mono ct-l ct-l2">81 geophones · 3 rings</span>
+        <span class="mono ct-l ct-l3">Source · one pulse</span>
+        <p class="mono ct-cap"><b>One DF‑7 survey, seen from above.</b> A single source in the centre sends a pulse; 81 geophones on three rings hear its echoes.</p>
       </div>
       <div class="cta__inner">
         <span class="ghost" aria-hidden="true">05</span>

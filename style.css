@@ -664,3 +664,49 @@ main { overflow-x: clip; } .cta { overflow: hidden; }
 .hero__sub { padding-left: 0; }
 .hero__leader { left: -20px; }
 @media (max-width: 900px) { .hero__leader { left: -12px; } }
+
+/* =========================================================
+   Review fixes · 17 Dec
+   ========================================================= */
+/* scroll-down button: the arrow keeps pointing down, it only nudges */
+.btn--down:hover .btn__ic { transform: translateY(3px); }
+
+/* right-hand depth gauge removed: it read as an unexplained "egg" that stopped at 4,930 m */
+.hud__depth { display: none; }
+
+/* hero station panel: a tidy status board with real columns */
+.hero__side { width: 316px; padding: 16px 16px 14px; }
+.sites__cols { display: grid; grid-template-columns: 8px minmax(0, 1fr) 34px 74px; column-gap: 10px; padding: 12px 8px 6px; color: var(--dim); font-size: 8.5px; }
+.sites__cols span:first-child { grid-column: 2; }
+.sites__cols span:last-child { text-align: right; }
+.hero__side .sites { margin: 0 0 8px; }
+.hero__side .sites li { grid-template-columns: 8px minmax(0, 1fr) 34px 74px; column-gap: 10px; padding: 8px 8px; align-items: center; }
+.hero__side .sites li .nm { display: flex; align-items: baseline; gap: 8px; color: var(--fg); font-size: 10px; letter-spacing: .05em; min-width: 0; }
+.hero__side .sites li .nm small { color: var(--dim); font-size: 8.5px; }
+.hero__side .sites li em { text-align: right; font-size: 8.5px; color: var(--dim); }
+.hero__side .sites li[data-st="live"] em { color: var(--acc); }
+.hero__side .sites li[data-st="processing"] em { color: var(--mut); }
+.hero__side .sites li[data-st="planned"] i:first-child { border-style: dashed; }
+.sig { display: grid; grid-template-columns: repeat(4, 4px); gap: 3px; align-items: end; height: 11px; justify-content: start; }
+.sig i { width: 4px; border-radius: 1px; background: rgba(236,235,230,.16); opacity: 1; }
+.sig i:nth-child(1) { height: 35%; } .sig i:nth-child(2) { height: 60%; } .sig i:nth-child(3) { height: 80%; } .sig i:nth-child(4) { height: 100%; }
+.sig i.on { background: rgba(236,235,230,.7); }
+.sites li.is-target .sig i { animation: none; }
+.sites li.is-target .sig i.on { background: var(--acc); box-shadow: 0 0 6px rgba(255,90,31,.5); }
+.sites li:not(.is-target):hover { background: rgba(236,235,230,.04); }
+
+/* CTA target: no solid ring; a thin expanding pulse, a blurred glow, a plain-language caption */
+.ct-ping { transform: none; animation: ctping2 2.8s ease-out infinite; }
+@keyframes ctping2 { 0% { r: 5px; opacity: .9; } 100% { r: 180px; opacity: 0; } }
+.ct-glow { animation: ctglow2 5s ease-in-out infinite; transform: none; }
+@keyframes ctglow2 { 50% { opacity: .55; } }
+.ct-l3 { display: block; top: 52%; left: 54%; transform: none; color: var(--fg); }
+.ct-l3::before { width: 12px; background: var(--acc); }
+.ct-cap { position: absolute; left: 50%; bottom: -6%; transform: translateX(-50%); width: 300px; text-align: center; color: var(--dim); font-size: 9px; line-height: 1.6; letter-spacing: .04em; text-transform: none; }
+.ct-cap b { display: block; color: var(--mut); font-weight: 400; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; }
+@media (max-width: 1100px) { .ct-cap { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ct-ping, .ct-glow { animation: none; } }
+/* keep target labels clear of the 3D core column on the left */
+.ct-l1 { top: 7%; left: 50%; }
+.ct-l2 { top: 82%; left: 56%; }
+.ct-cap { left: auto; right: 16%; bottom: 0; transform: none; text-align: right; width: 260px; }

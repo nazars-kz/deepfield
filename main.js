@@ -1477,6 +1477,26 @@ composer.addPass(new OutputPass());
 const finalPass = new ShaderPass(FinalShader);
 composer.addPass(finalPass);
 
+// Adaptive resolution: heavy chapters (relief wall, magma, specimens) can drop
+// below ~40 fps on large retina screens. Step the pixel ratio down in 0.25
+// increments while frames are slow, and back up only when there is clear headroom.
+const QUAL = { dpr: DPR, min: 1, ema: 16.7, n: 0, hold: 0, from: performance.now() + 4000 };
+function setQuality(dpr) {
+  QUAL.dpr = dpr;
+  renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr);
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+}
+function adaptQuality(ms) {
+  if (!(ms > 0 && ms < 250) || document.hidden || performance.now() < QUAL.from) return; // skip load-time frames, tab switches, stalls
+  QUAL.ema += (ms - QUAL.ema) * 0.06;
+  if (++QUAL.n < 45) return;
+  QUAL.n = 0;
+  if (QUAL.hold > 0) { QUAL.hold--; return; }
+  if (QUAL.ema > 25 && QUAL.dpr > QUAL.min) { setQuality(Math.max(QUAL.min, +(QUAL.dpr - 0.25).toFixed(2))); QUAL.hold = 2; }
+  else if (QUAL.ema < 18 && QUAL.dpr < DPR) { setQuality(Math.min(DPR, +(QUAL.dpr + 0.25).toFixed(2))); QUAL.hold = 4; }
+}
+window.__quality = QUAL;
+
 /* =========================================================
    State
    ========================================================= */
@@ -1650,7 +1670,9 @@ function buildLabels() {
     siteLabels.push(makeLabel(`label--site${s.target ? ' is-target' : ''}`, null, `<span class="name">${s.name}</span><span class="mono meta">${s.cc} · ${s.status}</span>`));
     const li = document.createElement('li');
     if (s.target) li.className = 'is-target';
-    li.innerHTML = `<i></i><span>${s.name} · ${s.cc}</span><b class="sig" style="--s:${(0.3 + ((s.name.length * 37) % 70) / 100).toFixed(2)}"><i></i><i></i><i></i><i></i></b><em>${s.status}</em>`;
+    const lvl = s.status === 'Live' ? 4 : s.status === 'Processing' ? 3 : s.status === 'Licensed' ? 2 : 1;
+    li.dataset.st = s.status.toLowerCase();
+    li.innerHTML = `<i></i><span class="nm">${s.name}<small>${s.cc}</small></span><b class="sig" aria-label="signal ${lvl} of 4">${[1, 2, 3, 4].map((k) => `<i${k <= lvl ? ' class="on"' : ''}></i>`).join('')}</b><em>${s.status}</em>`;
     sl.appendChild(li);
   });
   DEPTH_MARKS.forEach((m) => {
@@ -1925,6 +1947,7 @@ function updateSpecimens() {
 }
 
 function tick(now) {
+  adaptQuality(now - last);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   const t = now / 1000;
   frameN++;
@@ -2064,6 +2087,7 @@ function tick(now) {
   const v = Math.abs(lenis.velocity || 0);
   smoothVel += (Math.min(v / 40, 1) - smoothVel) * 0.08;
   afterPass.uniforms.damp.value = S.trail;
+  afterPass.enabled = S.trail > 0.002;
   bloomPass.strength = S.bloom + smoothVel * 0.25 - fk * 0.3;
   bloomPass.threshold = S.bloomTh;
   if (bloomPass.highPassUniforms) bloomPass.highPassUniforms.luminosityThreshold.value = S.bloomTh;
