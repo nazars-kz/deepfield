@@ -659,6 +659,24 @@ function buildProbe() {
   return g;
 }
 
+// Wide, banding-free glow: gaussian falloff computed per pixel with a tiny dither,
+// so a texture stretched across half the screen stays smooth instead of stepped/dotted.
+function makeSoftGlowTexture() {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = (i + 0.5) / N * 2 - 1, v = (j + 0.5) / N * 2 - 1, r2 = u * u + v * v;
+    const a = Math.max(0, Math.exp(-r2 * 3.2) - Math.exp(-3.2)) / (1 - Math.exp(-3.2));
+    const o = (j * N + i) * 4;
+    d[o] = d[o + 1] = d[o + 2] = 255;
+    d[o + 3] = Math.max(0, Math.min(255, a * 255 + (Math.random() - 0.5)));
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  return t;
+}
 function makeGlowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const x = c.getContext('2d');
@@ -841,6 +859,7 @@ float dfHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453)
 float dfNoise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(dfHash(i), dfHash(i + vec2(1.0, 0.0)), u.x), mix(dfHash(i + vec2(0.0, 1.0)), dfHash(i + vec2(1.0, 1.0)), u.x), u.y); }
 float dfFbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * dfNoise(p); p *= 2.03; a *= 0.5; } return s; }
+float dfFbm3(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ s += a * dfNoise(p); p *= 2.03; a *= 0.5; } return s * 1.14; }
 vec4 horRow(float x, float row){
   float u = ((x + ${HALF.toFixed(1)}) / ${(2 * HALF).toFixed(1)} * ${(WALL_TEX_W - 1).toFixed(1)} + 0.5) / ${WALL_TEX_W.toFixed(1)};
   return texture2D(uHor, vec2(u, (row + 0.5) / 3.0));
@@ -861,7 +880,7 @@ vec3 wallColor(vec2 p, inout vec3 emis, inout float hgt){
     float dTop = top - y;
     float lam = sin((y + dfFbm(vec2(x * 0.35, y * 1.2)) * 0.25) * (34.0 + L * 7.0));
     float g = dfFbm(p * vec2(5.0, 11.0));
-    float fine = dfFbm(p * vec2(42.0, 64.0) + L);
+    float fine = dfFbm3(p * vec2(42.0, 64.0) + L);
     float sp = dfHash(floor(p * 160.0));
     float px = length(fwidth(p));
     float fineK = 1.0 - smoothstep(0.004, 0.02, px);
@@ -924,7 +943,7 @@ vec3 wallColor(vec2 p, inout vec3 emis, inout float hgt){
 }`;
 
 function buildWall() {
-  const NX = isMobile ? 240 : 460, NY1 = isMobile ? 150 : 300, NY2 = isMobile ? 170 : 340;
+  const NX = isMobile ? 220 : 380, NY1 = isMobile ? 140 : 250, NY2 = isMobile ? 150 : 270;
   const W = NX + 1, Hh = NY1 + NY2 + 1;
   const pos = new Float32Array(W * Hh * 3);
   for (let i = 0; i < W; i++) {
@@ -974,11 +993,13 @@ function buildWall() {
           bool surv = vWP.y >= ${BOTTOM.toFixed(2)};
           float topY = surv ? ${SEC_TOP.toFixed(2)} : ${BOTTOM.toFixed(2)};
           float span = surv ? ${(SEC_TOP - BOTTOM).toFixed(2)} : ${(BOTTOM - DEEP_BOT).toFixed(2)};
-          float dn = dfFbm(vWP.xy * vec2(1.4, 1.8) + vWP.z * 3.0);
-          float prog = uSolid * 1.75 - clamp((topY - vWP.y) / span, 0.0, 1.0) * 0.75;
-          if (dn > prog) discard;
-          float edge = smoothstep(prog - 0.022, prog, dn);
-          dfEmis += uAccent * edge * 1.3 + vec3(1.0) * edge * edge * 0.25;
+          if (uSolid < 0.999) {
+            float dn = dfFbm3(vWP.xy * vec2(1.4, 1.8) + vWP.z * 3.0);
+            float prog = uSolid * 1.75 - clamp((topY - vWP.y) / span, 0.0, 1.0) * 0.75;
+            if (dn > prog) discard;
+            float edge = smoothstep(prog - 0.022, prog, dn);
+            dfEmis += uAccent * edge * 1.3 + vec3(1.0) * edge * edge * 0.25;
+          }
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
@@ -1055,8 +1076,10 @@ uniform float uTime, uSolid; uniform vec3 uAccent;
 varying vec3 vP; varying vec3 vN;
 ${GLSL_NOISE}
 float face(){ return abs(vN.z) > 0.5 ? 1.0 : (abs(vN.x) > 0.5 ? 0.55 : 0.75); }
+float fbm3(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ s += a * vnoise(p); p *= 2.03; a *= 0.5; } return s * 1.14; }
 float dissolve(float topY, float span, inout vec3 col){
-  float n = fbm2(vP.xy * vec2(1.4, 1.8) + vP.z * 3.0);
+  if (uSolid >= 0.999) return 1.0;
+  float n = fbm3(vP.xy * vec2(1.4, 1.8) + vP.z * 3.0);
   float prog = uSolid * 1.75 - clamp((topY - vP.y) / span, 0.0, 1.0) * 0.75;
   if (n > prog) return -1.0;
   float edge = smoothstep(prog - 0.022, prog, n);
@@ -1069,7 +1092,7 @@ float techGrid(){
   return l * step(0.5, abs(vN.z));
 }
 vec3 microGrain(vec3 col){
-  float m = fbm2(vP.xy * 26.0 + vP.z) ;
+  float m = fbm3(vP.xy * 26.0 + vP.z);
   float s = hash(floor(vP.xy * 90.0));
   return col * (0.82 + 0.34 * m) * (0.94 + 0.12 * s);
 }`;
@@ -1151,9 +1174,9 @@ function buildSolid() {
   g.add(deep);
   g.add(buildWall());
 
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTexture(), color: new THREE.Color('#ff4a12'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSoftGlowTexture(), color: new THREE.Color('#ff4a12'), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true, opacity: 0 }));
   glow.position.set(0, DEEP_BOT - 2, 0);
-  glow.scale.set(70, 26, 1);
+  glow.scale.set(96, 36, 1);
   g.add(glow);
   g.userData = { glow };
   return g;
@@ -1272,16 +1295,16 @@ function oreMaterials(kind, color) {
       b: new THREE.MeshStandardMaterial({ color: '#2bb377', metalness: 0.1, roughness: 0.45, emissive: '#0b3a22', emissiveIntensity: 0.5 }),
     };
     case 'li': return {
-      a: new THREE.MeshPhysicalMaterial({ color: '#bdf2f7', metalness: 0, roughness: 0.08, transmission: 0.75, thickness: 0.25, ior: 1.66, emissive: c, emissiveIntensity: 0.06, envMapIntensity: 1.0 }),
+      a: new THREE.MeshPhysicalMaterial({ color: '#bdf2f7', metalness: 0, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.78, emissive: c, emissiveIntensity: 0.1, envMapIntensity: 1.6 }),
       b: new THREE.MeshStandardMaterial({ color: '#6d665c', roughness: 0.7, envMapIntensity: 0.4 }),
     };
     case 'ree': return {
-      a: new THREE.MeshPhysicalMaterial({ color: '#a77bff', metalness: 0, roughness: 0.1, transmission: 0.6, thickness: 0.3, ior: 1.43, emissive: '#5b2bd6', emissiveIntensity: 0.25, envMapIntensity: 1.4 }),
+      a: new THREE.MeshPhysicalMaterial({ color: '#a77bff', metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.85, emissive: '#5b2bd6', emissiveIntensity: 0.32, envMapIntensity: 1.8 }),
       b: new THREE.MeshStandardMaterial({ color: '#8a5a3c', roughness: 0.55, metalness: 0.2 }),
     };
     case 'au': return {
       a: new THREE.MeshStandardMaterial({ color: '#f2bd3c', metalness: 1, roughness: 0.25, envMapIntensity: 1.0, emissive: '#3a2400', emissiveIntensity: 0.3 }),
-      b: new THREE.MeshPhysicalMaterial({ color: '#f2efe9', roughness: 0.25, transmission: 0.35, thickness: 0.2, ior: 1.54 }),
+      b: new THREE.MeshPhysicalMaterial({ color: '#f2efe9', roughness: 0.22, clearcoat: 0.6, transparent: true, opacity: 0.9, envMapIntensity: 1.2 }),
     };
     default: return {
       a: new THREE.MeshStandardMaterial({ color: '#b39a5a', metalness: 1, roughness: 0.38, envMapIntensity: 1.3, emissive: '#1c2a10', emissiveIntensity: 0.4 }),
@@ -1460,7 +1483,8 @@ const FinalShader = {
       col *= 1.0 - uScanlines * (0.5 + 0.5 * sin(vUv.y * uRes.y * 1.4));
       col *= 1.0 - uVignette * smoothstep(0.25, 0.95, length(c * vec2(1.15, 1.0)) * 1.25);
       float g = hash(vUv * uRes + fract(uTime * 7.13) * 91.0) - 0.5;
-      col += g * uGrain;
+      float lum = dot(col, vec3(0.299, 0.587, 0.114));
+      col += g * uGrain * (1.0 - smoothstep(0.08, 0.35, lum) * 0.75);
       gl_FragColor = vec4(col, 1.0);
     }`,
 };
@@ -2065,10 +2089,10 @@ function tick(now) {
   solidUniforms.uTime.value = t;
   updateSpecimens();
   const deepK = sstep(-25, -55, S.ty);
-  solid.userData.glow.material.opacity = 0.45 * S.solid * Math.max(deepK, sstep(60, 110, S.r));
+  solid.userData.glow.material.opacity = 0.38 * S.solid * Math.max(deepK, sstep(60, 110, S.r));
   embers.visible = S.solid > 0.5;
   emberUniforms.uTime.value = t;
-  emberUniforms.uAlpha.value = S.solid * deepK;
+  emberUniforms.uAlpha.value = S.solid * deepK * (1 - sstep(60, 110, S.r) * 0.7); // fewer sparks over the finale glow
   keyLight.position.copy(target).add(tmp.set(-8, 10, 9));
   keyLight.target.position.copy(target);
   oreGroups.forEach((g, i) => {
