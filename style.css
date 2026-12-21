@@ -669,7 +669,11 @@ main { overflow-x: clip; } .cta { overflow: hidden; }
    Review fixes · 17 Dec
    ========================================================= */
 /* scroll-down button: the arrow keeps pointing down, it only nudges */
-.btn--down:hover .btn__ic { transform: translateY(3px); }
+/* hero CTA: arrow points right; on hover the circle stays put and only the arrow slides */
+.btn--go:hover { gap: 14px; }
+.btn--go:hover .btn__ic { transform: none; }
+.btn--go .btn__ic svg { transition: transform .5s var(--ease); }
+.btn--go:hover .btn__ic svg { transform: translateX(2px); }
 
 /* right-hand depth gauge removed: it read as an unexplained "egg" that stopped at 4,930 m */
 .hud__depth { display: none; }
